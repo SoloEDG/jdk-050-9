@@ -8,13 +8,16 @@ import { FieldPanel, initialField, simulate } from '../features/field';
 import { Chamber, DetectorPanel, initialDetector, observe, visibleHits } from '../features/imaging';
 import { EventsPanel, filterEvents, initialFilter, nearestEvent, reconstruct } from '../features/events';
 import { importTrial, makeTrial, RecordsPanel, readTrials, writeTrials } from '../features/records';
+import { SpectrumWorkspace } from '../features/spectrum';
 import { useClock } from './useClock';
 import { Transport } from './Transport';
+import { WorkspaceSwitch, type WorkspaceId } from './WorkspaceSwitch';
 
 const initial: Experiment = { source: initialSource, field: initialField, detector: initialDetector };
 
 export function App() {
   const [experiment, setExperiment] = useState(initial);
+  const [workspace, setWorkspace] = useState<WorkspaceId>('chamber');
   const [filter, setFilter] = useState(initialFilter);
   const [selected, setSelected] = useState('');
   const [marks, setMarks] = useState<Mark[]>([]);
@@ -61,10 +64,17 @@ export function App() {
       at: { x: hit.x, y: hit.y }, time: clock.time, text, configKey: key }]);
   }
 
+  if (workspace === 'spectrum') {
+    return <SpectrumWorkspace onSwitchWorkspace={setWorkspace} />;
+  }
+
   return <main className="lab">
     <header className="topbar">
       <div className="brand"><div className="brand-icon"><Atom size={25}/></div><div><span className="edition mono">CLOUD CHAMBER / 020</span><h1>云室粒子轨迹实验台</h1></div></div>
-      <div className="stage-state mono"><CircleDot size={12}/> {clock.running ? '采集中' : '已暂停'}</div>
+      <div className="topbar-right">
+        <WorkspaceSwitch value={workspace} onChange={setWorkspace} />
+        <div className="stage-state mono"><CircleDot size={12}/> {clock.running ? '采集中' : '已暂停'}</div>
+      </div>
     </header>
     <div className="workbench">
       <aside className="controls" aria-label="实验设置">
